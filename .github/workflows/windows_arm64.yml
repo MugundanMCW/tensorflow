@@ -50,7 +50,8 @@ jobs:
           $env:BAZEL_LLVM = "C:/Program Files/LLVM"
           $env:BAZEL_SH = "C:/msys64/usr/bin/bash.exe"
           $env:PYTHON_BIN_PATH = (Get-Command python).Source
-          $env:Path += ";C:\msys64\usr\bin"
+          # MSYS2 must come first so repository rules do not pick up the WSL bash stub.
+          $env:Path = "C:\msys64\usr\bin;" + $env:Path
           bazel --output_user_root=C:/b build `
             --config=release_cpu_windows_arm64 `
             --experimental_worker_for_repo_fetching=off `
