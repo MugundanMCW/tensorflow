@@ -44,6 +44,19 @@ jobs:
           & "C:\Program Files\LLVM\bin\clang.exe" --version
           Add-Content $env:GITHUB_PATH "C:\Program Files\LLVM\bin"
 
+      # Windows finds System32\bash.exe (the WSL stub) before anything on PATH, and
+      # repository rules run a bare `bash`. Move it aside so MSYS2 bash is used.
+      - name: Disable WSL bash stub
+        shell: pwsh
+        run: |
+          $stub = "$env:windir\System32\bash.exe"
+          if (Test-Path $stub) {
+            takeown /f $stub | Out-Null
+            icacls $stub /grant "Administrators:F" | Out-Null
+            Rename-Item $stub "bash.exe.disabled"
+          }
+          Get-Command bash -All | Select-Object Source
+
       - name: Build
         shell: pwsh
         run: |
