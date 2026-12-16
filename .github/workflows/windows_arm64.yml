@@ -1,6 +1,8 @@
 name: Windows ARM64 build
 
 on:
+  push:
+    branches: [windows_arm64_ci]
   workflow_dispatch:
     inputs:
       target:
@@ -55,17 +57,17 @@ jobs:
             --repo_env=HERMETIC_PYTHON_VERSION=3.13 `
             --repo_env=TF_PYTHON_VERSION=3.13 `
             --verbose_failures `
-            ${{ inputs.target }}
+            ${{ inputs.target || '//tensorflow/tools/pip_package:wheel' }}
 
       - name: Collect wheel
-        if: success() && inputs.target == '//tensorflow/tools/pip_package:wheel'
+        if: success() && (inputs.target == '' || inputs.target == '//tensorflow/tools/pip_package:wheel')
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force out | Out-Null
           Copy-Item bazel-bin\tensorflow\tools\pip_package\wheel_house\*.whl out\
 
       - uses: actions/upload-artifact@v4
-        if: success() && inputs.target == '//tensorflow/tools/pip_package:wheel'
+        if: success() && (inputs.target == '' || inputs.target == '//tensorflow/tools/pip_package:wheel')
         with:
           name: tensorflow-windows-arm64-wheel
           path: out/*.whl
